@@ -63,6 +63,12 @@ def main() -> int:
     if back != raw:
         print("gate fail: read-back differs from entry", file=sys.stderr)
         return 1
+    # Decode the read-back too: it must be exactly one code point,
+    # the same emoji — guards against a partial or mangled write
+    # that still happens to match in raw bytes length.
+    if back.decode("utf-8") != text:
+        print("gate fail: read-back does not decode to the entry", file=sys.stderr)
+        return 1
     print(f"wrote {path}: {len(text)} char, {len(back)} bytes (U+1F6C1 BATHTUB)")
     return 0
 
